@@ -2,1048 +2,862 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-    <title>Hydra - Hidratación Inteligente</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#185fa5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Hydra — App de hidratación</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        
-        :root {
-            --bg: #f0f6ff;
-            --surface: #fff;
-            --surface2: #e8f0fe;
-            --surface3: #dbeafe;
-            --text: #0c2340;
-            --text2: #185fa5;
-            --text3: #378add;
-            --border: rgba(24, 95, 165, 0.18);
-            --border2: rgba(24, 95, 165, 0.3);
-            --accent: #185fa5;
-            --accent2: #378add;
-            --accent3: #85b7eb;
-            --accent-light: #e6f1fb;
-            --teal: #0f6e56;
-            --teal-light: #e1f5ee;
-            --teal2: #1d9e75;
-            --coral: #993c1d;
-            --coral-light: #faece7;
-            --coral2: #d85a30;
-            --purple: #534ab7;
-            --purple-light: #eeedfe;
-            --purple2: #7f77dd;
-            --amber: #854f0b;
-            --amber-light: #faeeda;
-            --amber2: #ba7517;
-            --green: #3b6d11;
-            --green-light: #eaf3de;
-            --green2: #639922;
-            --ring-track: #dbeafe;
-            --ring-fill: #185fa5;
-            --btn: #185fa5;
-            --btn-text: #fff;
-            --card-header: #e6f1fb;
-            --notif-bg: #185fa5;
-            --notif-text: #fff;
-        }
-        
-        [data-theme=dark] {
-            --bg: #0a1628;
-            --surface: #0f2240;
-            --surface2: #1a3358;
-            --surface3: #163052;
-            --text: #e6f1fb;
-            --text2: #85b7eb;
-            --text3: #378add;
-            --border: rgba(133, 183, 235, 0.15);
-            --border2: rgba(133, 183, 235, 0.28);
-            --accent: #378add;
-            --accent2: #85b7eb;
-            --accent3: #b5d4f4;
-            --accent-light: #0c447c;
-            --teal: #1d9e75;
-            --teal-light: #04342c;
-            --teal2: #5dcaa5;
-            --coral: #d85a30;
-            --coral-light: #4a1b0c;
-            --coral2: #f0997b;
-            --purple: #7f77dd;
-            --purple-light: #26215c;
-            --purple2: #afa9ec;
-            --amber: #ef9f27;
-            --amber-light: #412402;
-            --amber2: #fac775;
-            --green: #639922;
-            --green-light: #173404;
-            --green2: #97c459;
-            --ring-track: #0c447c;
-            --ring-fill: #378add;
-            --btn: #378add;
-            --btn-text: #042c53;
-            --card-header: #0c447c;
-        }
-        
-        body {
-            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            font-size: clamp(14px, 4vw, 16px);
-        }
-        
-        .app {
-            width: 100%;
-            max-width: 100%;
-            margin: 0 auto;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-        }
-        
-        /* Topbar responsivo */
-        .topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: clamp(10px, 3vw, 16px) clamp(12px, 4vw, 20px);
-            background: var(--accent);
-            color: #fff;
-            position: sticky;
-            top: 0;
-            z-index: 50;
-        }
-        
-        /* Ajustes responsive para el círculo de progreso */
-        .home-hero {
-            padding: clamp(16px, 5vw, 28px) clamp(12px, 4vw, 20px) clamp(20px, 6vw, 28px);
-        }
-        
-        .ring-wrap {
-            position: relative;
-            width: min(220px, 60vw, 100%);
-            height: min(220px, 60vw, 100%);
-            margin: 0 auto clamp(8px, 2vw, 16px);
-        }
-        
-        .ring-wrap svg {
-            width: 100%;
-            height: 100%;
-        }
-        
-        .ring-pct {
-            font-size: clamp(28px, 8vw, 34px);
-        }
-        
-        .ring-ml {
-            font-size: clamp(11px, 3vw, 13px);
-        }
-        
-        /* Grid de botones rápidos - responsive */
-        .quick-row {
-            display: flex;
-            gap: clamp(6px, 2vw, 10px);
-            padding: clamp(12px, 4vw, 20px) clamp(12px, 4vw, 20px) 0;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        
-        .qa-btn {
-            flex: 0 1 auto;
-            padding: clamp(8px, 2.5vw, 12px) clamp(14px, 4vw, 20px);
-            font-size: clamp(12px, 3.5vw, 14px);
-        }
-        
-        /* Stats row - grid responsivo */
-        .stats-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: clamp(8px, 2.5vw, 12px);
-            padding: clamp(12px, 3vw, 16px) clamp(12px, 4vw, 20px);
-        }
-        
-        .scard {
-            padding: clamp(10px, 3vw, 14px) clamp(6px, 2vw, 10px);
-        }
-        
-        .scard-val {
-            font-size: clamp(16px, 5vw, 20px);
-        }
-        
-        /* Cards y listas */
-        .log-card, .scard2, .auto-banner, .sugg-card {
-            margin-left: clamp(12px, 4vw, 20px);
-            margin-right: clamp(12px, 4vw, 20px);
-        }
-        
-        .log-item {
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        
-        /* Botón flotante de agregar */
-        .add-sched-btn {
-            width: calc(100% - clamp(24px, 8vw, 40px));
-            margin: 0 clamp(12px, 4vw, 20px) clamp(16px, 4vw, 20px);
-        }
-        
-        /* Navegación inferior */
-        .bot-nav {
-            position: sticky;
-            bottom: 0;
-            background: var(--surface);
-            border-top: 1px solid var(--border);
-            display: flex;
-            z-index: 40;
-            padding-bottom: env(safe-area-inset-bottom, 0);
-        }
-        
-        .nav-btn {
-            padding: clamp(8px, 2.5vw, 12px) 0;
-            font-size: clamp(9px, 3vw, 11px);
-        }
-        
-        .nav-btn svg {
-            width: clamp(18px, 5vw, 22px);
-            height: clamp(18px, 5vw, 22px);
-        }
-        
-        /* Modal responsivo */
-        .add-modal {
-            border-radius: clamp(16px, 5vw, 24px) clamp(16px, 5vw, 24px) 0 0;
-            padding: clamp(16px, 5vw, 24px) clamp(16px, 5vw, 24px) clamp(24px, 6vw, 32px);
-        }
-        
-        .modal-row {
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        
-        .modal-label {
-            width: auto;
-            min-width: 60px;
-        }
-        
-        .modal-input {
-            flex: 1;
-            min-width: 120px;
-            font-size: clamp(14px, 4vw, 16px);
-        }
-        
-        /* Drawer responsivo */
-        .drawer {
-            width: min(280px, 75%);
-            left: -100%;
-        }
-        
-        /* Inputs responsivos */
-        .sinput, .sselect {
-            max-width: 100%;
-            width: auto;
-            min-width: 80px;
-            font-size: clamp(12px, 3.5vw, 14px);
-        }
-        
-        /* Media queries específicas */
-        @media (max-width: 480px) {
-            .quick-row {
-                gap: 6px;
-            }
-            
-            .qa-btn {
-                padding: 7px 12px;
-                font-size: 12px;
-            }
-            
-            .stats-row {
-                gap: 8px;
-            }
-            
-            .srow {
-                flex-wrap: wrap;
-                gap: 10px;
-            }
-            
-            .slabel {
-                flex: 1;
-                min-width: 100px;
-            }
-        }
-        
-        @media (max-width: 380px) {
-            .quick-row {
-                gap: 5px;
-            }
-            
-            .qa-btn {
-                padding: 6px 10px;
-                font-size: 11px;
-            }
-            
-            .stats-row {
-                gap: 6px;
-            }
-            
-            .scard {
-                padding: 8px 6px;
-            }
-            
-            .scard-val {
-                font-size: 15px;
-            }
-            
-            .log-item {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-            
-            .modal-row {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            
-            .modal-label {
-                width: 100%;
-            }
-        }
-        
-        /* Soporte para notch y bordes redondeados */
-        @supports (padding: max(0px)) {
-            .topbar {
-                padding-top: max(12px, env(safe-area-inset-top));
-                padding-left: max(16px, env(safe-area-inset-left));
-                padding-right: max(16px, env(safe-area-inset-right));
-            }
-            
-            .bot-nav {
-                padding-bottom: max(8px, env(safe-area-inset-bottom));
-            }
-        }
-        
-        /* Resto de estilos (sin cambios importantes) */
-        .icon-btn {
-            background: rgba(255, 255, 255, 0.18);
-            border: none;
-            cursor: pointer;
-            color: #fff;
-            font-size: 16px;
-            padding: 6px 8px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            transition: background .15s;
-        }
-        
-        .icon-btn:hover {
-            background: rgba(255, 255, 255, 0.3);
-        }
-        
-        .topbar-actions {
-            display: flex;
-            gap: 6px;
-        }
-        
-        .topbar-logo {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 17px;
-            font-weight: 500;
-            color: #fff;
-        }
-        
-        .topbar-logo svg {
-            width: 22px;
-            height: 22px;
-            fill: none;
-            stroke: #fff;
-            stroke-width: 2;
-        }
-        
-        .screen {
-            display: none;
-        }
-        
-        .screen.active {
-            display: block;
-        }
-        
-        .hero-greeting {
-            color: rgba(255, 255, 255, 0.8);
-            font-size: clamp(12px, 3.5vw, 14px);
-            margin-bottom: 2px;
-        }
-        
-        .hero-name {
-            color: #fff;
-            font-size: clamp(16px, 5vw, 20px);
-            font-weight: 500;
-            margin-bottom: clamp(16px, 5vw, 24px);
-        }
-        
-        .ring-center {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        .ring-goal {
-            font-size: clamp(10px, 2.5vw, 12px);
-            color: rgba(255, 255, 255, 0.6);
-        }
-        
-        .hero-msg {
-            color: rgba(255, 255, 255, 0.85);
-            font-size: clamp(12px, 3.5vw, 14px);
-            margin-top: 4px;
-        }
-        
-        .qa-btn.primary {
-            background: var(--accent);
-            color: #fff;
-            border-color: var(--accent);
-            font-size: clamp(13px, 3.8vw, 15px);
-            padding: clamp(8px, 2.5vw, 10px) clamp(20px, 6vw, 28px);
-        }
-        
-        .scard.blue {
-            background: var(--accent-light);
-            border: 1px solid #b5d4f4;
-        }
-        
-        .scard.teal {
-            background: var(--teal-light);
-            border: 1px solid #9fe1cb;
-        }
-        
-        .scard.purple {
-            background: var(--purple-light);
-            border: 1px solid #cecbf6;
-        }
-        
-        .scard.blue .scard-val {
-            color: var(--accent);
-        }
-        
-        .scard.teal .scard-val {
-            color: var(--teal);
-        }
-        
-        .scard.purple .scard-val {
-            color: var(--purple);
-        }
-        
-        .scard-lbl {
-            font-size: clamp(9px, 2.5vw, 11px);
-            color: var(--text2);
-            margin-top: 2px;
-        }
-        
-        .section-hdr {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 4px 16px 6px;
-        }
-        
-        .section-hdr-title {
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--text2);
-            text-transform: uppercase;
-            letter-spacing: .4px;
-        }
-        
-        .log-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            overflow: hidden;
-        }
-        
-        .log-head {
-            background: var(--card-header);
-            padding: 9px 14px;
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--accent);
-        }
-        
-        .log-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 9px 14px;
-            border-bottom: 0.5px solid var(--border);
-            font-size: 13px;
-        }
-        
-        .log-item:last-child {
-            border-bottom: none;
-        }
-        
-        .log-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--accent);
-            margin-right: 8px;
-            flex-shrink: 0;
-        }
-        
-        .log-left {
-            display: flex;
-            align-items: center;
-        }
-        
-        .log-amt {
-            color: var(--accent);
-            font-weight: 500;
-        }
-        
-        .log-time {
-            color: var(--text2);
-            font-size: 12px;
-        }
-        
-        .empty-log {
-            padding: 18px;
-            text-align: center;
-            color: var(--text2);
-            font-size: 13px;
-        }
-        
-        .sched-list {
-            margin: 0 clamp(12px, 4vw, 20px) 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        
-        .sched-item {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 12px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        
-        .sched-time {
-            font-size: clamp(14px, 4vw, 16px);
-            font-weight: 500;
-            color: var(--accent);
-        }
-        
-        .sched-amt {
-            font-size: 13px;
-            color: var(--teal);
-            font-weight: 500;
-        }
-        
-        .sched-del {
-            background: var(--coral-light);
-            border: none;
-            border-radius: 8px;
-            color: var(--coral);
-            padding: 4px 10px;
-            font-size: 12px;
-            cursor: pointer;
-        }
-        
-        .add-sched-btn {
-            background: var(--teal-light);
-            border: 1.5px dashed var(--teal2);
-            border-radius: 12px;
-            padding: 12px;
-            color: var(--teal);
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            text-align: center;
-        }
-        
-        .auto-banner {
-            background: var(--purple-light);
-            border: 1px solid #afa9ec;
-            border-radius: 12px;
-            padding: 14px;
-        }
-        
-        .auto-banner-title {
-            font-size: 13px;
-            font-weight: 500;
-            color: var(--purple);
-            margin-bottom: 4px;
-        }
-        
-        .auto-banner-sub {
-            font-size: 12px;
-            color: var(--purple2);
-        }
-        
-        .auto-btn {
-            background: var(--purple);
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 7px 16px;
-            font-size: 13px;
-            cursor: pointer;
-            margin-top: 8px;
-        }
-        
-        .stitle {
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--text2);
-            text-transform: uppercase;
-            letter-spacing: .4px;
-            padding: 16px 16px 6px;
-        }
-        
-        .scard2 {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            overflow: hidden;
-        }
-        
-        .srow {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 11px 14px;
-            border-bottom: 0.5px solid var(--border);
-            gap: 10px;
-        }
-        
-        .srow:last-child {
-            border-bottom: none;
-        }
-        
-        .slabel {
-            font-size: clamp(13px, 3.8vw, 14px);
-            color: var(--text);
-            flex: 1;
-        }
-        
-        .ssub {
-            font-size: 11px;
-            color: var(--text2);
-            margin-top: 1px;
-        }
-        
-        .sinput {
-            background: var(--surface2);
-            border: 1px solid var(--border2);
-            border-radius: 8px;
-            padding: 6px 10px;
-            font-size: clamp(12px, 3.5vw, 14px);
-            color: var(--text);
-            text-align: right;
-        }
-        
-        .sselect {
-            background: var(--surface2);
-            border: 1px solid var(--border2);
-            border-radius: 8px;
-            padding: 6px 8px;
-            font-size: clamp(12px, 3.5vw, 14px);
-            color: var(--text);
-        }
-        
-        .toggle {
-            width: 44px;
-            height: 26px;
-            border-radius: 50px;
-            position: relative;
-            cursor: pointer;
-            border: none;
-            transition: background .2s;
-            flex-shrink: 0;
-            background: #b4b2a9;
-        }
-        
-        .toggle.on {
-            background: var(--teal2);
-        }
-        
-        .toggle::after {
-            content: '';
-            position: absolute;
-            width: 20px;
-            height: 20px;
-            background: #fff;
-            border-radius: 50%;
-            top: 3px;
-            left: 3px;
-            transition: left .2s;
-        }
-        
-        .toggle.on::after {
-            left: 21px;
-        }
-        
-        .save-btn {
-            background: var(--accent);
-            color: #fff;
-            border: none;
-            border-radius: 50px;
-            padding: 13px;
-            font-size: 15px;
-            font-weight: 500;
-            cursor: pointer;
-            width: calc(100% - clamp(24px, 8vw, 40px));
-            margin: 0 clamp(12px, 4vw, 20px) 8px;
-            display: block;
-            transition: opacity .15s;
-        }
-        
-        .save-btn.ghost {
-            background: var(--surface);
-            color: var(--accent);
-            border: 1.5px solid var(--border2);
-        }
-        
-        .save-btn.danger {
-            background: var(--coral-light);
-            color: var(--coral);
-            border: none;
-        }
-        
-        .profile-top {
-            background: var(--accent);
-            padding: clamp(20px, 6vw, 28px) 16px 24px;
-            text-align: center;
-        }
-        
-        .prof-avatar {
-            width: clamp(56px, 15vw, 68px);
-            height: clamp(56px, 15vw, 68px);
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.22);
-            color: #fff;
-            font-size: clamp(20px, 5vw, 24px);
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 10px;
-        }
-        
-        .prof-name {
-            color: #fff;
-            font-size: clamp(16px, 4.5vw, 18px);
-            font-weight: 500;
-        }
-        
-        .prof-email {
-            color: rgba(255, 255, 255, 0.75);
-            font-size: clamp(11px, 3vw, 13px);
-        }
-        
-        .meta-pill {
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.2);
-            color: #fff;
-            border-radius: 50px;
-            padding: 5px 14px;
-            font-size: 13px;
-            margin-top: 8px;
-        }
-        
-        .sugg-card {
-            background: var(--teal-light);
-            border: 1px solid #9fe1cb;
-            border-radius: 14px;
-            padding: 14px;
-        }
-        
-        .sugg-val {
-            font-size: clamp(22px, 6vw, 26px);
-            font-weight: 500;
-            color: var(--teal);
-            margin: 4px 0 2px;
-        }
-        
-        .sugg-sub {
-            font-size: 11px;
-            color: var(--teal2);
-        }
-        
-        .theme-pills {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-        
-        .tp {
-            background: var(--surface2);
-            border: 1px solid var(--border);
-            border-radius: 50px;
-            padding: 5px 12px;
-            font-size: 12px;
-            color: var(--text2);
-            cursor: pointer;
-        }
-        
-        .tp.sel {
-            background: var(--accent);
-            color: #fff;
-            border-color: var(--accent);
-        }
-        
-        .notif-bar {
-            position: fixed;
-            top: 70px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #0f6e56;
-            color: #fff;
-            border-radius: 12px;
-            padding: 10px 20px;
-            font-size: 13px;
-            z-index: 200;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity .3s;
-            white-space: nowrap;
-            max-width: 90%;
-            text-align: center;
-        }
-        
-        .notif-bar.show {
-            opacity: 1;
-        }
-        
-        .add-modal-bg {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(10, 22, 40, 0.55);
-            z-index: 150;
-            align-items: flex-end;
-            justify-content: center;
-        }
-        
-        .add-modal-bg.open {
-            display: flex;
-        }
-        
-        .add-modal {
-            background: var(--surface);
-            border-radius: 20px 20px 0 0;
-            padding: 20px 16px 28px;
-            width: 100%;
-            max-width: 500px;
-        }
-        
-        .modal-title {
-            font-size: 16px;
-            font-weight: 500;
-            color: var(--text);
-            margin-bottom: 16px;
-        }
-        
-        .modal-row {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 12px;
-            align-items: center;
-        }
-        
-        .modal-label {
-            font-size: 14px;
-            color: var(--text2);
-            width: 80px;
-            flex-shrink: 0;
-        }
-        
-        .modal-input {
-            background: var(--surface2);
-            border: 1px solid var(--border2);
-            border-radius: 10px;
-            padding: 8px 12px;
-            font-size: 15px;
-            color: var(--text);
-            flex: 1;
-        }
-        
-        .modal-btns {
-            display: flex;
-            gap: 10px;
-            margin-top: 6px;
-        }
-        
-        .modal-btn {
-            flex: 1;
-            padding: 12px;
-            border-radius: 50px;
-            border: none;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-        }
-        
-        .modal-btn.confirm {
-            background: var(--teal2);
-            color: #fff;
-        }
-        
-        .modal-btn.cancel {
-            background: var(--surface2);
-            color: var(--text2);
-        }
-        
-        .overlay2 {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(10, 22, 40, 0.5);
-            z-index: 100;
-        }
-        
-        .overlay2.open {
-            display: block;
-        }
-        
-        .drawer {
-            position: fixed;
-            left: -100%;
-            top: 0;
-            bottom: 0;
-            width: min(280px, 75%);
-            background: var(--surface);
-            z-index: 110;
-            transition: left .25s;
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .drawer.open {
-            left: 0;
-        }
-        
-        .drawer-hdr {
-            background: var(--accent);
-            padding: clamp(30px, 8vw, 40px) 20px 18px;
-        }
-        
-        .drawer-av {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.2);
-            color: #fff;
-            font-size: 18px;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 10px;
-        }
-        
-        .drawer-name {
-            color: #fff;
-            font-size: 16px;
-            font-weight: 500;
-        }
-        
-        .drawer-email {
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 12px;
-            margin-top: 2px;
-        }
-        
-        .drawer-menu {
-            flex: 1;
-            padding: 8px 0;
-        }
-        
-        .ditem {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 13px 20px;
-            cursor: pointer;
-            color: var(--text);
-            font-size: 14px;
-            transition: background .15s;
-            border: none;
-            background: none;
-            width: 100%;
-            text-align: left;
-        }
-        
-        .ditem svg {
-            width: 18px;
-            height: 18px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 1.8;
-            color: var(--text2);
-            flex-shrink: 0;
-        }
-        
-        .ditem:hover {
-            background: var(--surface2);
-        }
-        
-        .ditem.act {
-            background: var(--accent-light);
-            color: var(--accent);
-            font-weight: 500;
-        }
-        
-        .ditem.act svg {
-            color: var(--accent);
-        }
-        
-        .drawer-foot {
-            padding: 14px 20px;
-            border-top: 1px solid var(--border);
-            font-size: 11px;
-            color: var(--text2);
-        }
-        
-        .sr-only {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            border: 0;
-        }
+        *{box-sizing:border-box;margin:0;padding:0}
+        :root{
+            --bg:#f0f6ff;--surface:#fff;--surface2:#e8f0fe;--surface3:#dbeafe;
+            --text:#0c2340;--text2:#185fa5;--text3:#378add;
+            --border:rgba(24,95,165,0.18);--border2:rgba(24,95,165,0.3);
+            --accent:#185fa5;--accent2:#378add;--accent3:#85b7eb;--accent-light:#e6f1fb;
+            --teal:#0f6e56;--teal-light:#e1f5ee;--teal2:#1d9e75;
+            --coral:#993c1d;--coral-light:#faece7;--coral2:#d85a30;
+            --purple:#534ab7;--purple-light:#eeedfe;--purple2:#7f77dd;
+            --amber:#854f0b;--amber-light:#faeeda;--amber2:#ba7517;
+            --green:#3b6d11;--green-light:#eaf3de;--green2:#639922;
+            --ring-track:#dbeafe;--ring-fill:#185fa5;
+            --btn:#185fa5;--btn-text:#fff;
+            --card-header:#e6f1fb;
+            --notif-bg:#185fa5;--notif-text:#fff;
+        }
+        [data-theme=dark]{
+            --bg:#0a1628;--surface:#0f2240;--surface2:#1a3358;--surface3:#163052;
+            --text:#e6f1fb;--text2:#85b7eb;--text3:#378add;
+            --border:rgba(133,183,235,0.15);--border2:rgba(133,183,235,0.28);
+            --accent:#378add;--accent2:#85b7eb;--accent3:#b5d4f4;--accent-light:#0c447c;
+            --teal:#1d9e75;--teal-light:#04342c;--teal2:#5dcaa5;
+            --coral:#d85a30;--coral-light:#4a1b0c;--coral2:#f0997b;
+            --purple:#7f77dd;--purple-light:#26215c;--purple2:#afa9ec;
+            --amber:#ef9f27;--amber-light:#412402;--amber2:#fac775;
+            --green:#639922;--green-light:#173404;--green2:#97c459;
+            --ring-track:#0c447c;--ring-fill:#378add;
+            --btn:#378add;--btn-text:#042c53;
+            --card-header:#0c447c;
+        }
+        body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+        .app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;width:100%;height:100vh}
+        
+        .topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--accent);color:#fff;position:sticky;top:0;z-index:50}
+        .topbar-logo{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:500;color:#fff}
+        .topbar-logo svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2}
+        .icon-btn{background:rgba(255,255,255,0.18);border:none;cursor:pointer;color:#fff;font-size:16px;padding:6px 8px;border-radius:8px;display:flex;align-items:center;transition:background .15s}
+        .icon-btn:hover{background:rgba(255,255,255,0.3)}
+        .topbar-actions{display:flex;gap:6px}
+        
+        .content{flex:1;padding:0 0 80px;overflow-y:auto}
+        .screen{display:none}
+        .screen.active{display:block}
+        
+        .home-hero{background:var(--accent);padding:0 16px 28px;text-align:center}
+        .hero-greeting{color:rgba(255,255,255,0.8);font-size:13px;margin-bottom:2px}
+        .hero-name{color:#fff;font-size:20px;font-weight:500;margin-bottom:20px}
+        .ring-wrap{position:relative;width:180px;height:180px;margin:0 auto 12px}
+        .ring-wrap svg{width:100%;height:100%}
+        .ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+        .ring-pct{font-size:34px;font-weight:500;color:#fff}
+        .ring-ml{font-size:12px;color:rgba(255,255,255,0.75)}
+        .ring-goal{font-size:11px;color:rgba(255,255,255,0.6)}
+        .hero-msg{color:rgba(255,255,255,0.85);font-size:13px;margin-top:4px}
+        
+        .quick-row{display:flex;gap:8px;padding:16px 16px 0;justify-content:center;flex-wrap:wrap}
+        .qa-btn{background:var(--surface);border:1.5px solid var(--border2);border-radius:50px;padding:8px 16px;font-size:13px;color:var(--accent);font-weight:500;cursor:pointer;transition:background .15s,transform .1s}
+        .qa-btn:hover{background:var(--accent-light)}
+        .qa-btn:active{transform:scale(0.96)}
+        .qa-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-size:14px;padding:10px 28px}
+        .qa-btn.primary:hover{background:var(--accent2)}
+        
+        .stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:14px 16px}
+        .scard{border-radius:12px;padding:12px 10px;text-align:center}
+        .scard.blue{background:var(--accent-light);border:1px solid #b5d4f4}
+        .scard.teal{background:var(--teal-light);border:1px solid #9fe1cb}
+        .scard.purple{background:var(--purple-light);border:1px solid #cecbf6}
+        .scard-val{font-size:20px;font-weight:500}
+        .scard.blue .scard-val{color:var(--accent)}
+        .scard.teal .scard-val{color:var(--teal)}
+        .scard.purple .scard-val{color:var(--purple)}
+        .scard-lbl{font-size:10px;color:var(--text2);margin-top:2px}
+        
+        .section-hdr{display:flex;align-items:center;justify-content:space-between;padding:4px 16px 6px}
+        .section-hdr-title{font-size:12px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.4px}
+        
+        .log-card{margin:0 16px 14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+        .log-head{background:var(--card-header);padding:9px 14px;font-size:12px;font-weight:500;color:var(--accent)}
+        .log-item{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:0.5px solid var(--border);font-size:13px}
+        .log-item:last-child{border-bottom:none}
+        .log-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px;flex-shrink:0}
+        .log-left{display:flex;align-items:center}
+        .log-amt{color:var(--accent);font-weight:500}
+        .log-time{color:var(--text2);font-size:12px}
+        .empty-log{padding:18px;text-align:center;color:var(--text2);font-size:13px}
+        
+        .sched-list{margin:0 16px 16px;display:flex;flex-direction:column;gap:8px}
+        .sched-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
+        .sched-time{font-size:16px;font-weight:500;color:var(--accent)}
+        .sched-amt{font-size:13px;color:var(--teal);font-weight:500}
+        .sched-del{background:var(--coral-light);border:none;border-radius:8px;color:var(--coral);padding:4px 10px;font-size:12px;cursor:pointer}
+        .add-sched-btn{margin:0 16px 16px;background:var(--teal-light);border:1.5px dashed var(--teal2);border-radius:12px;padding:12px;width:calc(100% - 32px);color:var(--teal);font-size:14px;font-weight:500;cursor:pointer;text-align:center}
+        .add-sched-btn:hover{background:#c7f0e2}
+        
+        .auto-banner{margin:14px 16px 0;background:var(--purple-light);border:1px solid #afa9ec;border-radius:12px;padding:14px}
+        .auto-banner-title{font-size:13px;font-weight:500;color:var(--purple);margin-bottom:4px}
+        .auto-banner-sub{font-size:12px;color:var(--purple2)}
+        .auto-btn{background:var(--purple);color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:13px;cursor:pointer;margin-top:8px}
+        
+        .stitle{font-size:12px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;padding:16px 16px 6px}
+        .scard2{background:var(--surface);border:1px solid var(--border);border-radius:14px;margin:0 16px 12px;overflow:hidden}
+        .srow{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:0.5px solid var(--border);gap:10px}
+        .srow:last-child{border-bottom:none}
+        .slabel{font-size:14px;color:var(--text);flex:1}
+        .ssub{font-size:11px;color:var(--text2);margin-top:1px}
+        .sinput{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--text);width:95px;text-align:right}
+        .sselect{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:6px 8px;font-size:13px;color:var(--text);max-width:140px}
+        .toggle{width:44px;height:26px;border-radius:50px;position:relative;cursor:pointer;border:none;transition:background .2s;flex-shrink:0;background:#b4b2a9}
+        .toggle.on{background:var(--teal2)}
+        .toggle::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:3px;left:3px;transition:left .2s}
+        .toggle.on::after{left:21px}
+        .save-btn{background:var(--accent);color:#fff;border:none;border-radius:50px;padding:13px;font-size:15px;font-weight:500;cursor:pointer;width:calc(100% - 32px);margin:0 16px 8px;display:block;transition:opacity .15s}
+        .save-btn:active{opacity:.85}
+        .save-btn.ghost{background:var(--surface);color:var(--accent);border:1.5px solid var(--border2)}
+        .save-btn.danger{background:var(--coral-light);color:var(--coral);border:none}
+        
+        .profile-top{background:var(--accent);padding:28px 16px 24px;text-align:center}
+        .prof-avatar{width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,0.22);color:#fff;font-size:24px;font-weight:500;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+        .prof-name{color:#fff;font-size:18px;font-weight:500}
+        .prof-email{color:rgba(255,255,255,0.75);font-size:13px}
+        .meta-pill{display:inline-block;background:rgba(255,255,255,0.2);color:#fff;border-radius:50px;padding:5px 14px;font-size:13px;margin-top:8px}
+        
+        .sugg-card{margin:14px 16px 0;background:var(--teal-light);border:1px solid #9fe1cb;border-radius:14px;padding:14px}
+        .sugg-val{font-size:26px;font-weight:500;color:var(--teal);margin:4px 0 2px}
+        .sugg-sub{font-size:11px;color:var(--teal2)}
+        
+        .theme-pills{display:flex;gap:6px}
+        .tp{background:var(--surface2);border:1px solid var(--border);border-radius:50px;padding:5px 12px;font-size:12px;color:var(--text2);cursor:pointer}
+        .tp.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+        
+        .notif-bar{position:absolute;top:58px;left:50%;transform:translateX(-50%);background:#0f6e56;color:#fff;border-radius:12px;padding:10px 20px;font-size:13px;z-index:200;opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap;max-width:94%;text-align:center}
+        .notif-bar.show{opacity:1}
+        
+        .bot-nav{position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:40}
+        .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 8px;border:none;background:none;cursor:pointer;color:var(--text2);font-size:10px;transition:color .15s}
+        .nav-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+        .nav-btn.active{color:var(--accent)}
+        .nav-btn.active svg{stroke:var(--accent)}
+        
+        .add-modal-bg{display:none;position:absolute;inset:0;background:rgba(10,22,40,0.55);z-index:150;align-items:flex-end;justify-content:center}
+        .add-modal-bg.open{display:flex}
+        .add-modal{background:var(--surface);border-radius:20px 20px 0 0;padding:20px 16px 28px;width:100%;max-width:430px}
+        .modal-title{font-size:16px;font-weight:500;color:var(--text);margin-bottom:16px}
+        .modal-row{display:flex;gap:10px;margin-bottom:12px;align-items:center}
+        .modal-label{font-size:14px;color:var(--text2);width:80px;flex-shrink:0}
+        .modal-input{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:8px 12px;font-size:15px;color:var(--text);flex:1}
+        .modal-btns{display:flex;gap:10px;margin-top:6px}
+        .modal-btn{flex:1;padding:12px;border-radius:50px;border:none;font-size:14px;font-weight:500;cursor:pointer}
+        .modal-btn.confirm{background:var(--teal2);color:#fff}
+        .modal-btn.cancel{background:var(--surface2);color:var(--text2)}
+        
+        .overlay2{display:none;position:absolute;inset:0;background:rgba(10,22,40,0.5);z-index:100}
+        .overlay2.open{display:block}
+        .drawer{position:absolute;left:-290px;top:0;bottom:0;width:285px;background:var(--surface);z-index:110;transition:left .25s;display:flex;flex-direction:column}
+        .drawer.open{left:0}
+        .drawer-hdr{background:var(--accent);padding:40px 20px 18px}
+        .drawer-av{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,0.2);color:#fff;font-size:18px;font-weight:500;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+        .drawer-name{color:#fff;font-size:16px;font-weight:500}
+        .drawer-email{color:rgba(255,255,255,0.7);font-size:12px;margin-top:2px}
+        .drawer-menu{flex:1;padding:8px 0}
+        .ditem{display:flex;align-items:center;gap:12px;padding:13px 20px;cursor:pointer;color:var(--text);font-size:14px;transition:background .15s;border:none;background:none;width:100%;text-align:left}
+        .ditem svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;color:var(--text2);flex-shrink:0}
+        .ditem:hover{background:var(--surface2)}
+        .ditem.act{background:var(--accent-light);color:var(--accent);font-weight:500}
+        .ditem.act svg{color:var(--accent)}
+        .drawer-foot{padding:14px 20px;border-top:1px solid var(--border);font-size:11px;color:var(--text2)}
     </style>
 </head>
 <body>
-    <!-- Resto del HTML igual que antes -->
-    <h2 class="sr-only">Hydra — App de hidratación. Registra agua, configura recordatorios por horario y consulta tu meta diaria.</h2>
-    
-    <div class="app" id="app">
-        <!-- El resto del contenido HTML se mantiene igual -->
-        [Aquí va el mismo HTML que tenías]
+    <div class="app" id="app" style="position:relative;overflow:hidden">
+
+        <div class="topbar">
+            <button class="icon-btn" onclick="openDrawer()">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2"><line x1="2" y1="4.5" x2="16" y2="4.5"/><line x1="2" y1="9" x2="16" y2="9"/><line x1="2" y1="13.5" x2="10" y2="13.5"/></svg>
+            </button>
+            <div class="topbar-logo">
+                <svg viewBox="0 0 22 22"><path d="M11 3C7 3 4 7 4 11s3 6 7 6 7-4 7-8-3-6-7-6z" stroke-linecap="round"/><path d="M11 8v4l2.5 2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span id="topbar-title">Hydra</span>
+            </div>
+            <button class="icon-btn" onclick="cycleTheme()">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="2"><circle cx="9" cy="9" r="3.5"/><line x1="9" y1="1" x2="9" y2="3" stroke-linecap="round"/><line x1="9" y1="15" x2="9" y2="17" stroke-linecap="round"/><line x1="1" y1="9" x2="3" y2="9" stroke-linecap="round"/><line x1="15" y1="9" x2="17" y2="9" stroke-linecap="round"/></svg>
+            </button>
+        </div>
+
+        <div class="content">
+
+            <!-- HOME -->
+            <div class="screen active" id="screen-home">
+                <div class="home-hero">
+                    <div class="hero-greeting" id="hgreeting">Buenos días</div>
+                    <div class="hero-name" id="hname">¡Hola! Completa tu perfil</div>
+                    <div class="ring-wrap">
+                        <svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="90" cy="90" r="76" fill="var(--accent)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+                            <circle cx="90" cy="90" r="76" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="12"/>
+                            <circle cx="90" cy="90" r="76" fill="none" stroke="#fff" stroke-width="12"
+                                stroke-dasharray="477.5" stroke-dashoffset="477.5" stroke-linecap="round"
+                                transform="rotate(-90 90 90)" id="ring" style="transition:stroke-dashoffset .7s ease"/>
+                        </svg>
+                        <div class="ring-center">
+                            <div class="ring-pct" id="rpct">0%</div>
+                            <div class="ring-ml" id="rml">0 ml</div>
+                            <div class="ring-goal" id="rgoal">meta: —</div>
+                        </div>
+                    </div>
+                    <div class="hero-msg" id="hmsg">Empieza tu día hidratado</div>
+                </div>
+
+                <div class="quick-row">
+                    <button class="qa-btn" onclick="logW(150)">150 ml</button>
+                    <button class="qa-btn primary" onclick="logW(250)">+ 250 ml</button>
+                    <button class="qa-btn" onclick="logW(350)">350 ml</button>
+                    <button class="qa-btn" onclick="logW(500)">500 ml</button>
+                </div>
+
+                <div class="stats-row">
+                    <div class="scard blue"><div class="scard-val" id="s-tomas">0</div><div class="scard-lbl">tomas</div></div>
+                    <div class="scard teal"><div class="scard-val" id="s-rest">—</div><div class="scard-lbl">ml restantes</div></div>
+                    <div class="scard purple"><div class="scard-val" id="s-prox">—</div><div class="scard-lbl">próxima</div></div>
+                </div>
+
+                <div class="section-hdr"><span class="section-hdr-title">Registro de hoy</span></div>
+                <div class="log-card">
+                    <div class="log-head">Consumo del día</div>
+                    <div id="log-entries"><div class="empty-log">Sin registros aún. ¡Toma agua!</div></div>
+                </div>
+            </div>
+
+            <!-- SCHEDULE -->
+            <div class="screen" id="screen-schedule">
+                <div class="auto-banner">
+                    <div class="auto-banner-title">Generar horario automático</div>
+                    <div class="auto-banner-sub" id="auto-sub">Crea recordatorios distribuidos según tu meta diaria y horario activo</div>
+                    <button class="auto-btn" onclick="autoGenSchedule()">Generar automáticamente</button>
+                </div>
+
+                <div class="stitle">Modo automático</div>
+                <div class="scard2">
+                    <div class="srow">
+                        <div><div class="slabel">Frecuencia</div><div class="ssub">Cada cuánto recordar</div></div>
+                        <select class="sselect" id="auto-freq">
+                            <option value="30">30 min</option>
+                            <option value="45">45 min</option>
+                            <option value="60" selected>1 hora</option>
+                            <option value="90">1.5 hrs</option>
+                            <option value="120">2 horas</option>
+                        </select>
+                    </div>
+                    <div class="srow">
+                        <div class="slabel">Hora inicio</div>
+                        <input class="sinput" id="auto-start" type="time" value="07:00">
+                    </div>
+                    <div class="srow">
+                        <div class="slabel">Hora fin</div>
+                        <input class="sinput" id="auto-end" type="time" value="22:00">
+                    </div>
+                </div>
+
+                <div class="stitle">Mis recordatorios</div>
+                <div class="sched-list" id="sched-list"></div>
+                <button class="add-sched-btn" onclick="openAddModal()">+ Agregar recordatorio manual</button>
+            </div>
+
+            <!-- PROFILE -->
+            <div class="screen" id="screen-profile">
+                <div id="pview" style="display:none">
+                    <div class="profile-top">
+                        <div class="prof-avatar" id="pav">--</div>
+                        <div class="prof-name" id="pname"></div>
+                        <div class="prof-email" id="pemail"></div>
+                        <div class="meta-pill" id="pmeta">Meta: calculando...</div>
+                    </div>
+                    <div class="sugg-card" id="sugg-card" style="display:none">
+                        <div class="auto-banner-title" style="color:var(--teal)">Meta recomendada</div>
+                        <div class="sugg-val" id="sugg-val">—</div>
+                        <div class="sugg-sub" id="sugg-sub"></div>
+                    </div>
+                    <div class="stitle">Datos personales</div>
+                    <div class="scard2">
+                        <div class="srow"><div class="slabel">Nombre</div><span id="pv-nombre" style="color:var(--text2);font-size:13px"></span></div>
+                        <div class="srow"><div class="slabel">Apellido</div><span id="pv-apellido" style="color:var(--text2);font-size:13px"></span></div>
+                        <div class="srow"><div class="slabel">Edad</div><span id="pv-edad" style="color:var(--text2);font-size:13px"></span></div>
+                        <div class="srow"><div class="slabel">Peso</div><span id="pv-peso" style="color:var(--text2);font-size:13px"></span></div>
+                        <div class="srow"><div class="slabel">Altura</div><span id="pv-altura" style="color:var(--text2);font-size:13px"></span></div>
+                    </div>
+                    <button class="save-btn ghost" onclick="showLoginForm()">Editar perfil</button>
+                    <button class="save-btn danger" onclick="logout()">Cerrar sesión</button>
+                    <div style="height:16px"></div>
+                </div>
+                <div id="plogin">
+                    <div class="stitle" id="ptitle" style="margin-top:8px">Crear cuenta</div>
+                    <div class="scard2">
+                        <div class="srow"><div class="slabel">Nombre</div><input class="sinput" id="f-nom" placeholder="Ana" style="width:140px"></div>
+                        <div class="srow"><div class="slabel">Apellido</div><input class="sinput" id="f-ape" placeholder="García" style="width:140px"></div>
+                        <div class="srow"><div class="slabel">Correo</div><input class="sinput" id="f-email" type="email" placeholder="ana@email.com" style="width:160px"></div>
+                    </div>
+                    <div class="stitle">Datos físicos</div>
+                    <div class="scard2">
+                        <div class="srow"><div class="slabel">Edad</div><input class="sinput" id="f-edad" type="number" min="1" max="120" placeholder="28" style="width:90px"></div>
+                        <div class="srow">
+                            <div class="slabel">Peso</div>
+                            <div style="display:flex;gap:6px;align-items:center">
+                                <input class="sinput" id="f-peso" type="number" placeholder="65" style="width:80px">
+                                <select class="sselect" id="f-upeso" style="width:70px"><option value="kg">kg</option><option value="lb">lb</option></select>
+                            </div>
+                        </div>
+                        <div class="srow" id="hcm-row">
+                            <div class="slabel">Altura</div>
+                            <div style="display:flex;gap:6px;align-items:center">
+                                <input class="sinput" id="f-hcm" type="number" placeholder="165" style="width:80px">
+                                <select class="sselect" id="f-ualt" onchange="toggleAlt()" style="width:70px"><option value="cm">cm</option><option value="ft">ft</option></select>
+                            </div>
+                        </div>
+                        <div class="srow" id="hft-row" style="display:none">
+                            <div class="slabel">Altura</div>
+                            <div style="display:flex;gap:6px">
+                                <input class="sinput" id="f-hft" type="number" placeholder="5" style="width:60px">
+                                <input class="sinput" id="f-hin" type="number" placeholder="6" style="width:60px">
+                                <select class="sselect" id="f-ualt2" onchange="toggleAlt2()" style="width:70px"><option value="ft">ft</option><option value="cm">cm</option></select>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="save-btn" onclick="saveProfile()">Guardar y continuar</button>
+                    <div style="height:16px"></div>
+                </div>
+            </div>
+
+            <!-- SETTINGS -->
+            <div class="screen" id="screen-settings">
+                <div class="stitle" style="margin-top:8px">Meta de agua</div>
+                <div class="scard2">
+                    <div class="srow">
+                        <div><div class="slabel">Meta personalizada (ml)</div><div class="ssub">0 = usar la calculada</div></div>
+                        <input class="sinput" id="s-meta" type="number" placeholder="auto" min="0" max="8000">
+                    </div>
+                </div>
+                <div class="stitle">Recordatorios</div>
+                <div class="scard2">
+                    <div class="srow">
+                        <div class="slabel">Activar recordatorios</div>
+                        <button class="toggle on" id="tog-notif" onclick="toggleNotif()"></button>
+                    </div>
+                </div>
+                <div class="stitle">Apariencia</div>
+                <div class="scard2">
+                    <div class="srow">
+                        <div class="slabel">Tema</div>
+                        <div class="theme-pills">
+                            <button class="tp sel" id="tp-system" onclick="setTheme('system')">Sistema</button>
+                            <button class="tp" id="tp-light" onclick="setTheme('light')">Claro</button>
+                            <button class="tp" id="tp-dark" onclick="setTheme('dark')">Oscuro</button>
+                        </div>
+                    </div>
+                </div>
+                <button class="save-btn" onclick="saveSettings()">Guardar</button>
+                <div style="height:16px"></div>
+            </div>
+
+        </div>
+
+        <!-- Bottom nav -->
+        <div class="bot-nav">
+            <button class="nav-btn active" id="nb-home" onclick="nav('home')">
+                <svg viewBox="0 0 20 20"><path d="M3 9l7-6 7 6v9H13v-5H7v5H3z" stroke-linejoin="round"/></svg>
+                Inicio
+            </button>
+            <button class="nav-btn" id="nb-schedule" onclick="nav('schedule')">
+                <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><polyline points="10,6 10,10 13,12"/></svg>
+                Horario
+            </button>
+            <button class="nav-btn" id="nb-profile" onclick="nav('profile')">
+                <svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3"/><path d="M4 17c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+                Perfil
+            </button>
+            <button class="nav-btn" id="nb-settings" onclick="nav('settings')">
+                <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.5"/><path d="M10 3v1.5M10 15.5V17M3 10h1.5M15.5 10H17M4.9 4.9l1.1 1.1M13.9 13.9l1.1 1.1M4.9 15.1l1.1-1.1M13.9 6.1l1.1-1.1"/></svg>
+                Ajustes
+            </button>
+        </div>
+
+        <!-- Add modal -->
+        <div class="add-modal-bg" id="add-modal-bg">
+            <div class="add-modal">
+                <div class="modal-title">Agregar recordatorio</div>
+                <div class="modal-row"><span class="modal-label">Hora</span><input class="modal-input" id="m-hora" type="time" value="08:00"></div>
+                <div class="modal-row"><span class="modal-label">Cantidad</span><input class="modal-input" id="m-cant" type="number" placeholder="250" min="50" max="1000"></div>
+                <div class="modal-btns">
+                    <button class="modal-btn cancel" onclick="closeAddModal()">Cancelar</button>
+                    <button class="modal-btn confirm" onclick="addSchedItem()">Agregar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Drawer -->
+        <div class="overlay2" id="ov2" onclick="closeDrawer()"></div>
+        <div class="drawer" id="drawer">
+            <div class="drawer-hdr">
+                <div class="drawer-av" id="dav">H</div>
+                <div class="drawer-name" id="dname">Hydra</div>
+                <div class="drawer-email" id="demail">Inicia sesión</div>
+            </div>
+            <div class="drawer-menu">
+                <button class="ditem act" id="di-home" onclick="nav('home')"><svg viewBox="0 0 20 20"><path d="M3 9l7-6 7 6v9H13v-5H7v5H3z" stroke-linejoin="round"/></svg>Inicio</button>
+                <button class="ditem" id="di-schedule" onclick="nav('schedule')"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><polyline points="10,6 10,10 13,12"/></svg>Horario de agua</button>
+                <button class="ditem" id="di-profile" onclick="nav('profile')"><svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3"/><path d="M4 17c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>Mi perfil</button>
+                <button class="ditem" id="di-settings" onclick="nav('settings')"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="2.5"/><path d="M10 3v1.5M10 15.5V17M3 10h1.5M15.5 10H17M4.9 4.9l1.1 1.1M13.9 13.9l1.1 1.1M4.9 15.1l1.1-1.1M13.9 6.1l1.1-1.1"/></svg>Configuración</button>
+            </div>
+            <div class="drawer-foot">Hydra v2 — Tu compañero de hidratación</div>
+        </div>
+
+        <!-- Notif -->
+        <div class="notif-bar" id="nbar"></div>
     </div>
-    
-    <!-- El script se mantiene igual -->
+
     <script>
-        // Tu código JavaScript original sin cambios
         const SK='hydra2';
         let S={user:null,log:{},schedule:[],settings:{notif:true,meta:0,theme:'system'}};
         let notifTimer=null;
+
+        function persist(){try{localStorage.setItem(SK,JSON.stringify(S));}catch(e){}}
         
-        // ... (resto del código igual)
+        async function loadData(){
+            try{
+                const d=localStorage.getItem(SK);
+                if(d) S={...S,...JSON.parse(d)};
+            }catch(e){}
+            
+            // Migrar recordatorios antiguos (agregar enabled si no existe)
+            if(S.schedule && S.schedule.length){
+                S.schedule = S.schedule.map(item => ({
+                    ...item,
+                    enabled: item.enabled !== undefined ? item.enabled : true
+                }));
+            }
+            
+            applyTheme(S.settings.theme||'system');
+            render();
+            renderSched();
+            loadSettings();
+            updateDrawer();
+            
+            if(S.user && S.schedule.length) schedNextNotif();
+            
+            // Solicitar permiso de notificaciones si están activadas
+            if(S.settings.notif) setTimeout(requestNotificationPermission, 800);
+        }
+
+        function applyTheme(p){
+            const dark = p==='dark' || (p==='system' && window.matchMedia('(prefers-color-scheme:dark)').matches);
+            document.documentElement.setAttribute('data-theme', dark ? 'dark' : '');
+        }
+        
+        function cycleTheme(){
+            const list=['system','light','dark'];
+            S.settings.theme = list[(list.indexOf(S.settings.theme||'system')+1)%3];
+            applyTheme(S.settings.theme);
+            updateThemePills();
+            persist();
+        }
+        
+        function setTheme(p){
+            S.settings.theme = p;
+            applyTheme(p);
+            updateThemePills();
+            persist();
+        }
+        
+        function updateThemePills(){
+            ['system','light','dark'].forEach(x => {
+                document.getElementById('tp-'+x).classList.toggle('sel', x===S.settings.theme);
+            });
+        }
+
+        function nav(s){
+            document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+            document.getElementById('screen-'+s).classList.add('active');
+            document.querySelectorAll('.nav-btn,.ditem').forEach(x=>x.classList.remove('active','act'));
+            const nb = document.getElementById('nb-'+s); if(nb) nb.classList.add('active');
+            const di = document.getElementById('di-'+s); if(di) di.classList.add('act');
+            const titles = {home:'Hydra', schedule:'Horario', profile:'Perfil', settings:'Ajustes'};
+            document.getElementById('topbar-title').textContent = titles[s] || 'Hydra';
+            closeDrawer();
+            if(s==='profile') renderProfile();
+            if(s==='schedule') renderSched();
+        }
+        
+        function openDrawer(){document.getElementById('drawer').classList.add('open');document.getElementById('ov2').classList.add('open');}
+        function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('ov2').classList.remove('open');}
+
+        function todayK(){return new Date().toISOString().slice(0,10);}
+        function getToday(){return S.log[todayK()]||[];}
+        function getMeta(){const m=S.settings.meta;if(m&&m>0)return m;if(S.user&&S.user.metaSugg)return S.user.metaSugg;return 2000;}
+        function calcMeta(kg,cm,edad){let ml=kg*35;if(edad>55)ml*=0.9;return Math.round(ml/50)*50;}
+
+        function render(){
+            const u=S.user;
+            const h=new Date().getHours();
+            document.getElementById('hgreeting').textContent = h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches';
+            document.getElementById('hname').textContent = u ? '¡Hola, '+u.nombre+'!' : '¡Hola! Completa tu perfil';
+            
+            const entries = getToday();
+            const total = entries.reduce((s,e)=>s+e.amt,0);
+            const meta = getMeta();
+            const pct = Math.min(100, Math.round(total/meta*100));
+            
+            document.getElementById('ring').style.strokeDashoffset = 477.5 - (477.5 * pct / 100);
+            document.getElementById('rpct').textContent = pct + '%';
+            document.getElementById('rml').textContent = total + ' ml';
+            document.getElementById('rgoal').textContent = 'meta: ' + meta + ' ml';
+            
+            document.getElementById('s-tomas').textContent = entries.length;
+            document.getElementById('s-rest').textContent = Math.max(0, meta - total);
+            
+            const prox = getNextSchedTime();
+            document.getElementById('s-prox').textContent = prox || '—';
+            
+            document.getElementById('hmsg').textContent = pct>=100 ? 'Meta alcanzada, excelente!' : pct>=50 ? 'Vas muy bien, sigue así' : 'Recuerda hidratarte hoy';
+            
+            const cont = document.getElementById('log-entries');
+            if(!entries.length){
+                cont.innerHTML = '<div class="empty-log">Sin registros aún. ¡Toma agua!</div>';
+                return;
+            }
+            cont.innerHTML = [...entries].reverse().slice(0,12).map(e=>{
+                const t = new Date(e.ts);
+                return `<div class="log-item"><div class="log-left"><div class="log-dot"></div><span class="log-amt">+${e.amt} ml</span></div><span class="log-time">${t.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}</span></div>`;
+            }).join('');
+        }
+        
+        function logW(ml){
+            const k = todayK();
+            if(!S.log[k]) S.log[k] = [];
+            S.log[k].push({amt:ml, ts:Date.now()});
+            persist();
+            render();
+            showBanner('💧 +' + ml + ' ml registrados');
+        }
+
+        function getNextSchedTime(){
+            const active = S.schedule.filter(x => x.enabled !== false);
+            if(!active.length) return null;
+            const now = new Date();
+            const nowMin = now.getHours()*60 + now.getMinutes();
+            const future = active.map(x=>x.hora).filter(h=>{
+                const [hh,mm] = h.split(':').map(Number);
+                return hh*60 + mm > nowMin;
+            }).sort();
+            return future[0] || null;
+        }
+
+        function renderSched(){
+            const list = document.getElementById('sched-list');
+            if(!S.schedule.length){
+                list.innerHTML = '<div style="color:var(--text2);font-size:13px;padding:4px 0">Sin recordatorios. Genera automáticamente o agrega uno manual.</div>';
+                return;
+            }
+            const sorted = [...S.schedule].sort((a,b) => a.hora.localeCompare(b.hora));
+            list.innerHTML = sorted.map((item, i) => {
+                const enabled = item.enabled !== false;
+                return `
+                <div class="sched-item">
+                    <div>
+                        <div class="sched-time">${item.hora}</div>
+                        <div class="sched-amt">${item.cant} ml</div>
+                    </div>
+                    <button class="toggle ${enabled ? 'on' : ''}" onclick="toggleSchedEnabled(${i})"></button>
+                    <button class="sched-del" onclick="delSched(${i})" style="margin-left:8px">Eliminar</button>
+                </div>`;
+            }).join('');
+        }
+        
+        function delSched(sortedIdx){
+            const sorted = [...S.schedule].sort((a,b) => a.hora.localeCompare(b.hora));
+            const item = sorted[sortedIdx];
+            S.schedule = S.schedule.filter(x => !(x.hora === item.hora && x.cant === item.cant));
+            persist();
+            renderSched();
+            schedNextNotif();
+        }
+        
+        function toggleSchedEnabled(sortedIdx){
+            const sorted = [...S.schedule].sort((a,b) => a.hora.localeCompare(b.hora));
+            const item = sorted[sortedIdx];
+            const origIdx = S.schedule.findIndex(x => x.hora === item.hora && x.cant === item.cant);
+            if(origIdx > -1){
+                S.schedule[origIdx].enabled = !S.schedule[origIdx].enabled;
+                persist();
+                renderSched();
+                schedNextNotif();
+            }
+        }
+
+        function openAddModal(){
+            document.getElementById('add-modal-bg').classList.add('open');
+        }
+        
+        function closeAddModal(){
+            document.getElementById('add-modal-bg').classList.remove('open');
+        }
+        
+        function addSchedItem(){
+            const hora = document.getElementById('m-hora').value;
+            const cant = parseInt(document.getElementById('m-cant').value) || 250;
+            if(!hora){
+                showBanner('Elige una hora');
+                return;
+            }
+            S.schedule.push({hora, cant, enabled: true});
+            persist();
+            renderSched();
+            closeAddModal();
+            showBanner('Recordatorio agregado a las ' + hora);
+            schedNextNotif();
+        }
+        
+        function autoGenSchedule(){
+            const freq = parseInt(document.getElementById('auto-freq').value) || 60;
+            const start = document.getElementById('auto-start').value || '07:00';
+            const end = document.getElementById('auto-end').value || '22:00';
+            const meta = getMeta();
+            const [sh,sm] = start.split(':').map(Number);
+            const [eh,em] = end.split(':').map(Number);
+            const startMin = sh*60 + sm;
+            const endMin = eh*60 + em;
+            const slots = [];
+            for(let m = startMin; m <= endMin; m += freq) slots.push(m);
+            const cantPorToma = Math.round(meta / slots.length / 10) * 10 || 200;
+            S.schedule = slots.map(m => ({
+                hora: String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0'),
+                cant: cantPorToma,
+                enabled: true
+            }));
+            persist();
+            renderSched();
+            showBanner('Generados ' + slots.length + ' recordatorios de ' + cantPorToma + ' ml');
+            schedNextNotif();
+        }
+
+        async function requestNotificationPermission(){
+            if(!('Notification' in window)){
+                showBanner('Tu navegador no soporta notificaciones del sistema');
+                return;
+            }
+            if(Notification.permission === 'granted') return;
+            if(Notification.permission === 'denied'){
+                showBanner('Notificaciones bloqueadas. Actívalas en los ajustes del navegador');
+                return;
+            }
+            const permission = await Notification.requestPermission();
+            if(permission === 'granted'){
+                showBanner('✅ Notificaciones del sistema activadas (Android/iOS)');
+            }else{
+                showBanner('Permiso de notificaciones denegado');
+            }
+        }
+
+        function schedNextNotif(){
+            clearTimeout(notifTimer);
+            if(!S.settings.notif) return;
+            
+            const active = S.schedule.filter(x => x.enabled !== false);
+            if(!active.length) return;
+            
+            const now = new Date();
+            const nowMin = now.getHours()*60 + now.getMinutes();
+            const sorted = [...active].sort((a,b) => a.hora.localeCompare(b.hora));
+            const next = sorted.find(x => {
+                const [h,m] = x.hora.split(':').map(Number);
+                return h*60 + m > nowMin;
+            });
+            
+            if(!next) return;
+            
+            const [nh,nm] = next.hora.split(':').map(Number);
+            let diffMs = ((nh*60 + nm) - nowMin) * 60000 - (now.getSeconds()*1000);
+            if(diffMs <= 0) return;
+            
+            // Máximo 8 horas para evitar timeouts muy largos
+            if(diffMs > 8*3600000) return;
+            
+            notifTimer = setTimeout(() => {
+                const msg = `💧 Hora de tomar ${next.cant} ml — son las ${next.hora}`;
+                
+                // Notificación del SISTEMA (Android / Chrome)
+                if('Notification' in window && Notification.permission === 'granted'){
+                    new Notification('Hydra — Hora de hidratarte', {
+                        body: msg,
+                        icon: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22 viewBox=%220 0 200 200%22%3E%3Ccircle cx=%22100%22 cy=%22100%22 r=%2280%22 fill=%22%23185fa5%22/%3E%3Cpath d=%22M100 60 L100 120 L130 140%22 stroke=%22%23fff%22 stroke-width=%2220%22 fill=%22none%22/%3E%3C/svg%22',
+                        tag: 'hydra-reminder',
+                        requireInteraction: true
+                    });
+                }
+                
+                // Banner dentro de la app
+                showBanner(msg);
+                render();
+                
+                // Programar el siguiente recordatorio
+                setTimeout(schedNextNotif, 60000);
+            }, diffMs);
+        }
+
+        function saveProfile(){
+            const nom = document.getElementById('f-nom').value.trim();
+            const ape = document.getElementById('f-ape').value.trim();
+            const email = document.getElementById('f-email').value.trim();
+            const edad = parseInt(document.getElementById('f-edad').value)||0;
+            const peso = parseFloat(document.getElementById('f-peso').value)||0;
+            const upeso = document.getElementById('f-upeso').value;
+            const ualt = document.getElementById('f-ualt').value;
+            let hcm = 0;
+            if(ualt==='cm') hcm = parseInt(document.getElementById('f-hcm').value)||0;
+            else{
+                const ft = parseInt(document.getElementById('f-hft').value)||0;
+                const inu = parseInt(document.getElementById('f-hin').value)||0;
+                hcm = Math.round(ft*30.48 + inu*2.54);
+            }
+            if(!nom||!email){showBanner('Completa nombre y correo');return;}
+            
+            const kg = upeso==='lb' ? peso*0.4536 : peso;
+            const meta = calcMeta(kg,hcm,edad);
+            
+            S.user = {nombre:nom,apellido:ape,email,edad,peso,upeso,ualt,hcm,metaSugg:meta};
+            persist();
+            renderProfile();
+            updateDrawer();
+            render();
+            
+            document.getElementById('pview').style.display = 'block';
+            document.getElementById('plogin').style.display = 'none';
+            showBanner('Perfil guardado. Meta calculada: ' + meta + ' ml/día');
+            
+            const sub = document.getElementById('auto-sub');
+            if(sub) sub.textContent = 'Meta de ' + meta + ' ml distribuida en tu horario activo';
+        }
+        
+        function showLoginForm(){
+            document.getElementById('pview').style.display = 'none';
+            document.getElementById('plogin').style.display = 'block';
+            document.getElementById('ptitle').textContent = S.user ? 'Editar perfil' : 'Crear cuenta';
+            if(S.user){
+                const u = S.user;
+                ['f-nom','f-ape','f-email','f-edad','f-peso'].forEach((id,i) => {
+                    const el = document.getElementById(id);
+                    if(el) el.value = [u.nombre,u.apellido,u.email,u.edad,u.peso][i] || '';
+                });
+                document.getElementById('f-upeso').value = u.upeso || 'kg';
+                document.getElementById('f-ualt').value = u.ualt || 'cm';
+                if(u.ualt==='cm') document.getElementById('f-hcm').value = u.hcm || '';
+                toggleAlt();
+            }
+        }
+        
+        function toggleAlt(){
+            const ft = document.getElementById('f-ualt').value === 'ft';
+            document.getElementById('hcm-row').style.display = ft ? 'none' : 'flex';
+            document.getElementById('hft-row').style.display = ft ? 'flex' : 'none';
+        }
+        
+        function toggleAlt2(){
+            const ft = document.getElementById('f-ualt2').value === 'ft';
+            document.getElementById('hft-row').style.display = 'flex';
+        }
+        
+        function renderProfile(){
+            const u = S.user;
+            const pv = document.getElementById('pview'), pl = document.getElementById('plogin');
+            if(!u){
+                pv.style.display = 'none';
+                pl.style.display = 'block';
+                document.getElementById('ptitle').textContent = 'Crear cuenta';
+                return;
+            }
+            pv.style.display = 'block';
+            pl.style.display = 'none';
+            
+            const ini = ((u.nombre||'')[0] + (u.apellido||'')[0] || '').toUpperCase();
+            document.getElementById('pav').textContent = ini;
+            document.getElementById('pname').textContent = u.nombre + ' ' + u.apellido;
+            document.getElementById('pemail').textContent = u.email;
+            document.getElementById('pmeta').textContent = 'Meta: ' + getMeta() + ' ml/día';
+            
+            document.getElementById('pv-nombre').textContent = u.nombre;
+            document.getElementById('pv-apellido').textContent = u.apellido;
+            document.getElementById('pv-edad').textContent = u.edad ? u.edad + ' años' : '—';
+            document.getElementById('pv-peso').textContent = u.peso + (u.upeso||'kg');
+            document.getElementById('pv-altura').textContent = u.hcm ? u.hcm + ' cm' : '—';
+            
+            if(u.metaSugg){
+                document.getElementById('sugg-card').style.display = 'block';
+                document.getElementById('sugg-val').textContent = u.metaSugg + ' ml / día';
+                document.getElementById('sugg-sub').textContent = 'Basado en ' + u.peso + (u.upeso||'kg') + ', ' + u.hcm + 'cm, ' + u.edad + ' años';
+            }
+        }
+        
+        function logout(){
+            if(!confirm('¿Cerrar sesión?')) return;
+            S.user = null;
+            persist();
+            renderProfile();
+            updateDrawer();
+            render();
+        }
+        
+        function updateDrawer(){
+            const u = S.user;
+            document.getElementById('dav').textContent = u ? ((u.nombre||'')[0] + (u.apellido||'')[0] || 'H').toUpperCase() : 'H';
+            document.getElementById('dname').textContent = u ? u.nombre + ' ' + u.apellido : 'Hydra';
+            document.getElementById('demail').textContent = u ? u.email : 'Inicia sesión';
+        }
+        
+        function loadSettings(){
+            document.getElementById('s-meta').value = S.settings.meta || '';
+            document.getElementById('tog-notif').className = 'toggle' + (S.settings.notif ? ' on' : '');
+            updateThemePills();
+        }
+        
+        function saveSettings(){
+            S.settings.meta = parseInt(document.getElementById('s-meta').value) || 0;
+            persist();
+            render();
+            showBanner('Configuración guardada');
+        }
+        
+        function toggleNotif(){
+            S.settings.notif = !S.settings.notif;
+            document.getElementById('tog-notif').className = 'toggle' + (S.settings.notif ? ' on' : '');
+            persist();
+            schedNextNotif();
+            
+            if(S.settings.notif){
+                requestNotificationPermission();
+                showBanner('Recordatorios y notificaciones del sistema activados');
+            }else{
+                showBanner('Recordatorios desactivados');
+            }
+        }
+        
+        function showBanner(msg){
+            const b = document.getElementById('nbar');
+            b.textContent = msg;
+            b.classList.add('show');
+            setTimeout(() => b.classList.remove('show'), 3000);
+        }
+        
+        window.addEventListener('load', () => {
+            loadData();
+            if(!S.user) nav('profile');
+        });
     </script>
 </body>
 </html>
